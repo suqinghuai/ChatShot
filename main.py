@@ -7,6 +7,10 @@ from ctypes import wintypes
 from datetime import datetime
 import configparser
 import keyboard
+from colorama import init, Fore, Back, Style
+
+# 初始化colorama
+init(autoreset=True)
 
 # Windows API 常量
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -55,6 +59,60 @@ class Point:
     
     def to_tuple(self):
         return (self.x, self.y)
+
+
+class ColorPrinter:
+    """彩色输出工具类"""
+    
+    @staticmethod
+    def title(text):
+        """标题 - 蓝色加粗"""
+        print(f"{Fore.BLUE}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def header(text):
+        """标题栏 - 青色"""
+        print(f"{Fore.CYAN}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def section(text):
+        """章节标题 - 黄色"""
+        print(f"{Fore.YELLOW}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def info(text):
+        """信息 - 绿色"""
+        print(f"{Fore.GREEN}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def warning(text):
+        """警告 - 黄色"""
+        print(f"{Fore.YELLOW}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def error(text):
+        """错误 - 红色"""
+        print(f"{Fore.RED}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def success(text):
+        """成功 - 绿色加粗"""
+        print(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def tip(text):
+        """提示 - 青色"""
+        print(f"{Fore.CYAN}{text}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def separator(length=60):
+        """分隔线 - 蓝色"""
+        print(f"{Fore.BLUE}{'=' * length}{Style.RESET_ALL}")
+    
+    @staticmethod
+    def print(text):
+        """普通输出"""
+        print(text)
 
 # 获取脚本所在目录（打包后为 exe 所在目录）
 if getattr(sys, 'frozen', False):
@@ -141,43 +199,43 @@ def get_mouse_position():
 
 def set_screenshot_area():
     """通过点击设置截图区域"""
-    print("\n" + "=" * 50)
-    print("设置截图区域")
-    print("=" * 50)
+    ColorPrinter.separator(70)
+    ColorPrinter.title("设置截图区域")
+    ColorPrinter.separator(70)
     
     # 获取左上角坐标
-    print("\n请将鼠标移动到截图区域的【左上角】，然后按【空格键】确认...")
-    print("（提示：可以使用鼠标点击目标位置）")
+    ColorPrinter.info("\n请将鼠标移动到截图区域的【左上角】，然后按【空格键】确认...")
+    ColorPrinter.tip("（提示：可以使用鼠标点击目标位置）")
     while True:
         current_pos = get_mouse_position()
-        print(f"\r当前鼠标位置: {current_pos}", end="", flush=True)
+        print(f"\r{Fore.CYAN}当前鼠标位置: {current_pos}{Style.RESET_ALL}", end="", flush=True)
         time.sleep(0.05)
         
         # 检测空格键
         if keyboard.is_pressed('space'):
             top_left = current_pos
-            print(f"\n✓ 左上角坐标已设置: {top_left}")
+            ColorPrinter.success(f"\n✓ 左上角坐标已设置: {top_left}")
             break
     
     time.sleep(0.5)
     
     # 获取右下角坐标
-    print("\n请将鼠标移动到截图区域的【右下角】，然后按【空格键】确认...")
-    print("（提示：可以使用鼠标点击目标位置）")
+    ColorPrinter.info("\n请将鼠标移动到截图区域的【右下角】，然后按【空格键】确认...")
+    ColorPrinter.tip("（提示：可以使用鼠标点击目标位置）")
     while True:
         current_pos = get_mouse_position()
-        print(f"\r当前鼠标位置: {current_pos}", end="", flush=True)
+        print(f"\r{Fore.CYAN}当前鼠标位置: {current_pos}{Style.RESET_ALL}", end="", flush=True)
         time.sleep(0.05)
         
         # 检测空格键
         if keyboard.is_pressed('space'):
             bottom_right = current_pos
-            print(f"\n✓ 右下角坐标已设置: {bottom_right}")
+            ColorPrinter.success(f"\n✓ 右下角坐标已设置: {bottom_right}")
             break
     
     # 验证坐标
     if bottom_right[0] <= top_left[0] or bottom_right[1] <= top_left[1]:
-        print("\n✗ 坐标设置错误：右下角坐标必须大于左上角坐标！")
+        ColorPrinter.error("\n✗ 坐标设置错误：右下角坐标必须大于左上角坐标！")
         return None, None
     
     # 更新配置文件
@@ -187,9 +245,9 @@ def set_screenshot_area():
     with open(config_path, 'w', encoding='utf-8') as f:
         config.write(f)
     
-    print(f"\n✓ 坐标配置已更新到 config.ini")
-    print(f"  左上角: {top_left}")
-    print(f"  右下角: {bottom_right}")
+    ColorPrinter.success(f"\n✓ 坐标配置已更新到 config.ini")
+    ColorPrinter.print(f"  左上角: {Fore.CYAN}{top_left}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  右下角: {Fore.CYAN}{bottom_right}{Style.RESET_ALL}")
     
     return top_left, bottom_right
 
@@ -198,13 +256,13 @@ def scroll_and_screenshot():
     screenshot_count = 0
     while loop_count == -1 or screenshot_count < loop_count:
         # 模拟鼠标滚动（真正的像素级滚动）
-        print(f"正在滚动屏幕，滚动距离: {scroll_distance} 单位...")
+        ColorPrinter.info(f"正在滚动屏幕，滚动距离: {scroll_distance} 单位...")
         
         try:
             scroll_by_pixels(scroll_distance)
-            print(f"✓ 滚动执行成功")
+            ColorPrinter.success(f"✓ 滚动执行成功")
         except Exception as e:
-            print(f"✗ 滚动失败: {e}")
+            ColorPrinter.error(f"✗ 滚动失败: {e}")
         
         # 添加短暂延迟，确保滚动生效
         time.sleep(0.1)
@@ -223,7 +281,7 @@ def scroll_and_screenshot():
         ))
         screenshot.save(filepath)
 
-        print(f"截图已保存: {filepath}")
+        ColorPrinter.success(f"截图已保存: {filepath}")
 
         # 增加序号
         screenshot_count += 1
@@ -235,95 +293,97 @@ def scroll_and_screenshot():
 
 def show_beginner_guide():
     """显示面向电脑小白的使用说明"""
-    print("\n" + "=" * 60)
-    print("欢迎使用 语迹 (ChatShot) - 聊天记录自动保存工具")
-    print("=" * 60)
-    print("\n【这个工具是做什么的？】")
-    print("  → 自动帮您保存聊天记录，不用手动截图")
-    print("  → 适合保存微信、QQ等聊天软件的记录")
-    print("  → 保存的图片可以整理成PDF文档")
+    ColorPrinter.separator(70)
+    ColorPrinter.title("欢迎使用 语迹 (ChatShot) - 聊天记录自动保存工具")
+    ColorPrinter.separator(70)
     
-    print("\n【如何使用？】")
-    print("  1️⃣  先打开您要保存的聊天窗口")
-    print("  2️⃣  按照提示设置截图区域（选择要保存的区域）")
-    print("  3️⃣  确认后程序会自动滚动并截图")
-    print("  4️⃣  想要停止时，按 Ctrl + C 键")
-    print("  4️⃣  可以通过调整config文件中滚动距离参数来改变每次滚动的幅度")
+    ColorPrinter.section("\n【这个工具是做什么的？】")
+    ColorPrinter.print("  → 自动帮您保存聊天记录，不用手动截图")
+    ColorPrinter.print("  → 适合保存微信、QQ等聊天软件的记录")
+    ColorPrinter.print("  → 保存的图片可以整理成PDF文档")
     
-    print("\n【注意事项】")
-    print("  ⚠️  程序运行期间，不要切换到其他窗口")
-    print("  ⚠️  请确保聊天窗口在屏幕上可见")
-    print("  ⚠️  保存的图片会存放在程序所在文件夹中")
+    ColorPrinter.section("\n【如何使用？】")
+    ColorPrinter.print("  1️⃣  先打开您要保存的聊天窗口")
+    ColorPrinter.print("  2️⃣  按照提示设置截图区域（选择要保存的区域）")
+    ColorPrinter.print("  3️⃣  确认后程序会自动滚动并截图")
+    ColorPrinter.print("  4️⃣  想要停止时，按 Ctrl + C 键")
+    ColorPrinter.print("  5️⃣  可以通过调整config文件中滚动距离参数来改变每次滚动的幅度")
     
-    print("\n【温馨提示】")
-    print("  💡 第一次使用建议先测试一下效果")
-    print("  💡 可以调整滚动距离和截图区域")
-    print("  💡 保存的图片可以用来制作聊天记录文档")
+    ColorPrinter.warning("\n【注意事项】")
+    ColorPrinter.print("  ⚠️  程序运行期间，不要切换到其他窗口")
+    ColorPrinter.print("  ⚠️  请确保聊天窗口在屏幕上可见")
+    ColorPrinter.print("  ⚠️  保存的图片会存放在程序所在文件夹中")
     
-    print("\n" + "=" * 60)
-    print("请仔细阅读以上说明，5秒后自动继续...")
-    print("=" * 60)
+    ColorPrinter.tip("\n【温馨提示】")
+    ColorPrinter.print("  💡 第一次使用建议先测试一下效果")
+    ColorPrinter.print("  💡 可以调整滚动距离和截图区域")
+    ColorPrinter.print("  💡 保存的图片可以用来制作聊天记录文档")
+    ColorPrinter.print("  💡 开发者联系方式（微信）：dawn10370108")
+    
+    ColorPrinter.separator(70)
+    ColorPrinter.info("请仔细阅读以上说明，5秒后自动继续...")
+    ColorPrinter.separator(70)
     
     # 强制等待5秒，让用户有时间阅读说明
     for i in range(5, 0, -1):
-        print(f"\r倒计时: {i} 秒...", end="", flush=True)
+        print(f"\r{Fore.YELLOW}倒计时: {i} 秒...{Style.RESET_ALL}", end="", flush=True)
         time.sleep(1)
     
-    print("\r倒计时: 0 秒...        ", end="", flush=True)
-    print("\n✓ 说明阅读完成，继续运行程序...\n")
+    print(f"\r{Fore.GREEN}倒计时: 0 秒...{Style.RESET_ALL}        ", end="", flush=True)
+    ColorPrinter.success("\n✓ 说明阅读完成，继续运行程序...\n")
 
 
 if __name__ == "__main__":
     # 显示使用说明
     show_beginner_guide()
     
-    print("=" * 50)
-    print("语迹 (ChatShot) - 聊天记录自动保存工具")
-    print("=" * 50)
+    ColorPrinter.separator(70)
+    ColorPrinter.title("语迹 (ChatShot) - 聊天记录自动保存工具")
+    ColorPrinter.separator(70)
     
     # 显示当前配置
-    print(f"\n当前配置信息:")
-    print(f"  滚动距离: {scroll_distance}")
-    print(f"  截图区域: {screenshot_area_top_left} 到 {screenshot_area_bottom_right}")
-    print(f"  保存路径: {output_dir}")
-    print(f"  间隔时间: {time_interval}秒")
-    print(f"  循环次数: {loop_count if loop_count != -1 else '无限循环'}")
+    ColorPrinter.section("\n当前配置信息:")
+    ColorPrinter.print(f"  滚动距离: {Fore.CYAN}{scroll_distance}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  截图区域: {Fore.CYAN}{screenshot_area_top_left}{Style.RESET_ALL} 到 {Fore.CYAN}{screenshot_area_bottom_right}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  保存路径: {Fore.CYAN}{output_dir}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  间隔时间: {Fore.CYAN}{time_interval}{Style.RESET_ALL}秒")
+    ColorPrinter.print(f"  循环次数: {Fore.CYAN}{loop_count if loop_count != -1 else '无限循环'}{Style.RESET_ALL}")
     
     # 询问用户是否使用当前配置或重新设置坐标
-    print("\n" + "=" * 50)
-    print("请选择坐标配置方式:")
-    print("=" * 50)
-    print("1. 使用当前配置（直接使用 config.ini 中的坐标）")
-    print("2. 重新设置坐标（通过点击屏幕设置新的截图区域）")
-    print("=" * 50)
+    ColorPrinter.separator(70)
+    ColorPrinter.title("请选择坐标配置方式:")
+    ColorPrinter.separator(70)
+    ColorPrinter.print("1. 使用当前配置（直接使用 config.ini 中的坐标）")
+    ColorPrinter.print("2. 重新设置坐标（通过点击屏幕设置新的截图区域）")
+    ColorPrinter.separator(70)
     
-    choice = input("\n请输入选项 (1 或 2): ").strip()
+    choice = input(f"\n{Fore.YELLOW}请输入选项 (1 或 2): {Style.RESET_ALL}").strip()
     
     if choice == "2":
-        print("\n正在进入坐标设置模式...")
+        ColorPrinter.info("\n正在进入坐标设置模式...")
         new_top_left, new_bottom_right = set_screenshot_area()
         
         if new_top_left is not None and new_bottom_right is not None:
             screenshot_area_top_left = new_top_left
             screenshot_area_bottom_right = new_bottom_right
-            print("\n✓ 新坐标已应用！")
+            ColorPrinter.success("\n✓ 新坐标已应用！")
         else:
-            print("\n✗ 坐标设置失败，将使用原有配置")
+            ColorPrinter.error("\n✗ 坐标设置失败，将使用原有配置")
     elif choice == "1":
-        print("\n✓ 使用当前配置")
+        ColorPrinter.success("\n✓ 使用当前配置")
     else:
-        print("\n✗ 无效选项，将使用当前配置")
+        ColorPrinter.warning("\n✗ 无效选项，将使用当前配置")
     
-    print("\n" + "=" * 50)
-    print("最终配置信息:")
-    print(f"  滚动距离: {scroll_distance}")
-    print(f"  截图区域: {screenshot_area_top_left} 到 {screenshot_area_bottom_right}")
-    print(f"  保存路径: {output_dir}")
-    print(f"  间隔时间: {time_interval}秒")
-    print(f"  循环次数: {loop_count if loop_count != -1 else '无限循环'}")
-    print("=" * 50)
-    print("\n请确保目标聊天窗口已打开并处于活动状态！")
-    print("3秒后开始运行...\n")
+    ColorPrinter.separator(70)
+    ColorPrinter.section("最终配置信息:")
+    ColorPrinter.print(f"  滚动距离: {Fore.CYAN}{scroll_distance}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  截图区域: {Fore.CYAN}{screenshot_area_top_left}{Style.RESET_ALL} 到 {Fore.CYAN}{screenshot_area_bottom_right}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  保存路径: {Fore.CYAN}{output_dir}{Style.RESET_ALL}")
+    ColorPrinter.print(f"  间隔时间: {Fore.CYAN}{time_interval}{Style.RESET_ALL}秒")
+    ColorPrinter.print(f"  循环次数: {Fore.CYAN}{loop_count if loop_count != -1 else '无限循环'}{Style.RESET_ALL}")
+    ColorPrinter.separator(70)
+    ColorPrinter.warning("\n请确保目标聊天窗口已打开并处于活动状态！")
+    ColorPrinter.info("3秒后开始运行...\n")
     
     # 给用户3秒时间切换到目标窗口
     time.sleep(3)
@@ -331,14 +391,14 @@ if __name__ == "__main__":
     try:
         total_screenshots = scroll_and_screenshot()
         if loop_count != -1:
-            print(f"\n截图完成！共保存了 {total_screenshots} 张截图。")
-            print("按任意键退出...")
+            ColorPrinter.success(f"\n截图完成！共保存了 {total_screenshots} 张截图。")
+            ColorPrinter.info("按任意键退出...")
             input()
     except KeyboardInterrupt:
-        print("\n程序已停止。")
-        print("按任意键退出...")
+        ColorPrinter.warning("\n程序已停止。")
+        ColorPrinter.info("按任意键退出...")
         input()
     except Exception as e:
-        print(f"\n程序运行出错: {e}")
-        print("按任意键退出...")
+        ColorPrinter.error(f"\n程序运行出错: {e}")
+        ColorPrinter.info("按任意键退出...")
         input()
